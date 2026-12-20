@@ -1,0 +1,31 @@
+# Electron / Chromium runtime binaries (distribute via GitHub Releases, not Git)
+/*.exe
+/*.dll
+/*.pak
+/*.bin
+/icudtl.dat
+/locales/
+/version
+/vk_swiftshader_icd.json
+
+# Node dependencies (install via npm install)
+node_modules/
+**/node_modules/
+
+# Installer build outputs & temp files
+/installer/*.exe
+/installer/_build_tmp/
+
+# User data, cookies & local configs (never commit)
+/User Data/
+/Cache/
+/Code Cache/
+/GPUCache/
+/Network/
+Cookies*
+theme-config.json
+listening-stats.json
+*.bak
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,74 @@
+{
+  "manifest_version": 3,
+  "name": "PrismPlay — Dynamic Glass for YouTube Music",
+  "short_name": "PrismPlay",
+  "version": "1.1.0",
+  "description": "Dynamic Glass UI, floating bar, EQ, visualizer, synced lyrics, SponsorBlock, Ctrl+K command palette & Last.fm scrobbler for YouTube Music.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://music.youtube.com/*",
+    "https://sponsor.ajay.app/*",
+    "https://lrclib.net/*",
+    "https://music.163.com/*",
+    "https://api.lyrics.ovh/*",
+    "https://ws.audioscrobbler.com/*",
+    "https://*.ytimg.com/*",
+    "https://*.googleusercontent.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "scripts": ["background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "prismplay@dynamicglass.app",
+      "strict_min_version": "121.0"
+    }
+  },
+  "action": {
+    "default_title": "PrismPlay",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "commands": {
+    "media-toggle": {
+      "suggested_key": {
+        "default": "Alt+Shift+P"
+      },
+      "description": "Odtwórz / Pauza"
+    },
+    "media-next": {
+      "suggested_key": {
+        "default": "Alt+Shift+Right"
+      },
+      "description": "Następny utwór"
+    },
+    "media-prev": {
+      "suggested_key": {
+        "default": "Alt+Shift+Left"
+      },
+      "description": "Poprzedni utwór"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://music.youtube.com/*"],
+      "run_at": "document_end",
+      "js": ["electron-bridge.js", "custom.js"]
+    }
+  ]
+}

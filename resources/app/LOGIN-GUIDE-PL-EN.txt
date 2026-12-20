@@ -1,0 +1,68 @@
+================================================================================
+  PrismPlay — Poradnik logowania / Google Login Guide (Cookies)
+================================================================================
+
+[PL] DLACZEGO LOGOWANIE W PRZEGLĄDARCE?
+Google blokuje bezpośrednie logowanie wewnątrz aplikacji desktopowych opartych
+o Electron („Ta przeglądarka lub aplikacja może nie być bezpieczna”).
+Możesz łatwo przenieść swoją zalogowaną sesję ze zwykłej przeglądarki (Chrome,
+Edge, Firefox) do PrismPlay w 4 krokach:
+
+1. Otwórz w swojej normalnej przeglądarce:
+   https://music.youtube.com
+   i zaloguj się na swoje konto Google.
+
+2. Zainstaluj w przeglądarce bezpieczne rozszerzenie do eksportu cookies:
+   - Chrome / Edge: "Get cookies.txt LOCALLY" (Chrome Web Store)
+   - Firefox: "Get cookies.txt LOCALLY" lub "Cookie-Editor" (Firefox Add-ons)
+
+3. Będąc na karcie https://music.youtube.com kliknij rozszerzenie i wyeksportuj
+   pliki cookies jako:
+   - format Netscape (cookies.txt)  LUB
+   - format JSON (Cookie-Editor -> Export -> JSON).
+
+4. W aplikacji PrismPlay:
+   - Naciśnij Ctrl+K (Paleta poleceń) i wybierz:
+     "Importuj sesję / cookies (Logowanie Google)"
+     LUB otwórz panel ustawień (ikona pioruna / palety w prawym górnym rogu)
+     -> zakładka Okno/Ogólne -> "Importuj cookies (.txt / .json)".
+   - Wskaż pobrany plik cookies.txt lub .json.
+   - PrismPlay automatycznie zaimportuje wyłącznie ciasteczka logowania Google/YT
+     i odświeży stronę — od razu będziesz zalogowany!
+
+5. WAŻNE (BEZPIECZEŃSTWO):
+   Po udanym logowaniu usuń wyeksportowany plik cookies.txt / .json z dysku,
+   ponieważ zawiera on tokeny Twojej sesji Google.
+
+--------------------------------------------------------------------------------
+
+[EN] WHY LOGIN VIA YOUR BROWSER?
+Google blocks direct sign-in inside Electron-based desktop apps ("This browser
+or app may not be secure"). You can transfer your signed-in session from your
+regular browser (Chrome, Edge, Firefox) into PrismPlay in 4 simple steps:
+
+1. Open in your regular web browser:
+   https://music.youtube.com
+   and sign in to your Google account.
+
+2. Install a trusted cookie-export extension in your browser:
+   - Chrome / Edge: "Get cookies.txt LOCALLY" (Chrome Web Store)
+   - Firefox: "Get cookies.txt LOCALLY" or "Cookie-Editor" (Firefox Add-ons)
+
+3. While on https://music.youtube.com, click the extension and export cookies as:
+   - Netscape format (cookies.txt)  OR
+   - JSON format (Cookie-Editor -> Export -> JSON).
+
+4. In PrismPlay:
+   - Press Ctrl+K (Command Palette) and select:
+     "Importuj sesję / cookies (Logowanie Google)"
+     OR open the Settings/Theme panel (top-right toolbar icon)
+     -> Window/General tab -> "Importuj cookies (.txt / .json)".
+   - Select your exported cookies.txt or .json file.
+   - PrismPlay imports only Google/YouTube auth cookies into your local profile
+     and reloads — you will be signed in right away!
+
+5. SECURITY NOTE:
+   Delete the exported cookies.txt / .json file from your disk after importing,
+   as it contains your active session tokens.
+================================================================================
