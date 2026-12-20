@@ -2556,6 +2556,27 @@ ytmusic-statement-banner-renderer {
   display: flex;
   gap: 8px;
   margin-top: 8px;
+  overflow-x: auto;
+  max-width: 100%;
+  padding-bottom: 5px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.28) transparent;
+}
+.ytm-tp-btn-row::-webkit-scrollbar {
+  height: 5px;
+}
+.ytm-tp-btn-row::-webkit-scrollbar-track {
+  background: transparent;
+}
+.ytm-tp-btn-row::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.26);
+  border-radius: 999px;
+}
+.ytm-tp-btn-row::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.42);
+}
+.ytm-tp-btn-row .ytm-tp-btn {
+  flex: 0 0 auto;
 }
 .ytm-tp-btn {
   padding: 7px 12px;
@@ -3502,40 +3523,139 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
         'Intensywność tła z okładki': 'Cover background intensity',
         'Pokaż animowane tło z okładki': 'Show animated cover background',
         'Układ odtwarzacza': 'Player Layout',
+        'Gotowe motywy': 'Presets',
+        'Twoje zapisane motywy': 'Your Saved Themes',
+        'Nazwa własnego motywu...': 'Custom theme name...',
+        'Auto-akcent z okładki utworu': 'Auto-accent from album cover',
+        'Tło główne': 'Main background',
+        'Panele i pasek dolny': 'Panels & bottom bar',
+        'Kolor akcentu': 'Accent color',
+        'Tekst główny': 'Primary text',
+        'Tekst pomocniczy': 'Secondary text',
+        'Dynamiczne tło z okładki': 'Dynamic cover background',
+        'Przyciemnienie tła': 'Background dim',
+        'Rozmycie tła': 'Background blur',
+        'Własne tło (URL obrazka)': 'Custom background (image URL)',
+        'Wyczyść': 'Clear',
+        'Efekt szkła (blur pasków)': 'Glass effect (bar blur)',
+        'Styl Apple Music (Dynamic Glass UI)': 'Apple Music style (Dynamic Glass UI)',
+        'Usuń poziomą kreskę tła na ekranie głównym': 'Remove horizontal line on Home',
+        'Przezroczystość paneli': 'Panel opacity',
+        'Zaokrąglenie okładek': 'Cover corner radius',
+        'Na dole': 'Bottom',
+        'Na górze': 'Top',
+        'Pozycja paska odtwarzacza': 'Player bar position',
         'Pływający pasek odtwarzacza': 'Floating player bar',
-        'Zaokrąglenie paska': 'Bar corner radius',
-        'Szerokość paska (%)': 'Bar width (%)',
-        'Ukryj pasek reklamowy / baner': 'Hide promo banner',
-        'Korektor dźwięku (Equalizer)': 'Equalizer (EQ)',
-        'Włącz Equalizer (10 pasm)': 'Enable Equalizer (10 bands)',
-        'Preset EQ': 'EQ Preset',
-        'Sub-Bass Boost': 'Sub-Bass Boost',
-        'Normalizacja głośności': 'Volume normalization',
-        'Tryb nocny (kompresja dynamiki)': 'Night mode (dynamic compression)',
-        'Balans L / P': 'L / R Balance',
+        'Wyśrodkowane przyciski (Spotify)': 'Centered controls (Spotify)',
+        'Obracająca się okładka (winyl)': 'Spinning cover art (vinyl)',
+        'Kompaktowe listy utworów': 'Compact track lists',
+        'Domyślny': 'Default',
+        'Szklane karty': 'Glass cards',
+        'Karty z ramką': 'Bordered cards',
+        'Styl kart albumów': 'Album card style',
+        'Kompaktowy (ikony)': 'Compact (icons)',
+        'Ukryty': 'Hidden',
+        'Domyślna (YouTube)': 'Default (YouTube)',
+        'Pasek boczny': 'Sidebar',
+        'Obramowania pasków': 'Bar borders',
+        'Ukryj reklamy / „Ulepsz”': 'Hide ads / "Upgrade"',
+        'Ukryj paski przewijania': 'Hide scrollbars',
+        'Czcionka UI': 'UI font',
+        'Skala interfejsu': 'UI scale',
+        'Integracja z Windows i oknem': 'Windows & Window Integration',
+        '🎤 Teksty (Alt+L)': '🎤 Lyrics (Alt+L)',
+        '🔉 Wycisz lekko (Alt+D)': '🔉 Duck audio (Alt+D)',
+        'Logowanie Google (Cookies)': 'Google Sign-In (Cookies)',
+        '🔑 Importuj cookies (.txt / .json)': '🔑 Import cookies (.txt / .json)',
+        '🌐 YT Music w przeglądarce': '🌐 YT Music in browser',
+        '📄 Poradnik (PL/EN)': '📄 Guide (PL/EN)',
+        'Status Discord RPC': 'Discord Rich Presence',
+        'Minimalizuj do traya zamiast zamykać': 'Minimize to tray instead of closing',
+        'Skróty globalne (również w grach)': 'Global Hotkeys (works in games)',
+        'Konfiguracja skrótów (kliknij i naciśnij klawisze)': 'Hotkeys configuration (click & press keys)',
+        'Domyślne': 'Defaults',
+        'Wyłączony': 'Disabled',
+        'Odtwórz / Pauza': 'Play / Pause',
+        'Następny utwór': 'Next track',
+        'Poprzedni utwór': 'Previous track',
+        'Polub / Usuń polubienie': 'Like / Unlike',
+        'Wycisz / Odcisz': 'Mute / Unmute',
+        'Odtwarzanie i automatyzacja': 'Playback & Automation',
+        'SponsorBlock (pomijaj nie-muzyczne fragmenty)': 'SponsorBlock (skip non-music segments)',
+        'Zmiana głośności kółkiem myszy na pasku': 'Scroll wheel volume on player bar',
+        'Logarytmiczna skala głośności': 'Logarithmic volume curve',
+        'Auto-pomijanie nielubianych (Dislike)': 'Auto-skip disliked tracks',
+        'Preferuj wersję Audio (zamiast teledysku)': 'Prefer Audio version (instead of video)',
+        'Płynny Fade-In / Fade-Out (pauza/start)': 'Smooth Fade-In / Fade-Out (play/pause)',
+        'Płynne przejście utworów (Crossfade)': 'Smooth track transition (Crossfade)',
+        'Czas Crossfade': 'Crossfade duration',
+        'Wznów ostatni utwór po uruchomieniu': 'Resume last track on launch',
+        'Anti-Repeat (pomijaj powtórki w miksie)': 'Anti-Repeat (skip repeats in mix)',
+        'Auto-pauza po wyciszeniu (Mute / 0%)': 'Auto-pause when muted (Mute / 0%)',
+        'Czarna lista (auto-pomijaj frazy/wykonawców po przecinku):': 'Blacklist (auto-skip phrases/artists, comma-separated):',
+        'np. slowed, remix, live, sped up': 'e.g. slowed, remix, live, sped up',
+        'Korektor dźwięku (Equalizer), Balans i Tryb Nocny': 'Equalizer (EQ), Balance & Night Mode',
+        'Normalizacja głośności (Compressor)': 'Volume normalization (Compressor)',
+        'Tryb nocny (łagodniejsze basy i skoki)': 'Night mode (softer bass & peaks)',
+        'Widmo audio (Visualizer nad paskiem)': 'Audio Spectrum (Visualizer above bar)',
+        'Wzmocnienie basu (Sub-Bass)': 'Bass Boost (Sub-Bass)',
+        'Balans kanałów (L / P)': 'Channel balance (L / R)',
         'Urządzenie wyjściowe audio': 'Audio output device',
         'Domyślne urządzenie systemu': 'System default device',
-        'Widmo audio (Visualizer nad paskiem)': 'Audio Spectrum (Visualizer above bar)',
-        'Odtwarzanie i automatyzacja': 'Playback & Automation',
-        'Pomijaj sponsorowane fragmenty (SponsorBlock)': 'Skip sponsored segments (SponsorBlock)',
-        'Głośność kółkiem myszy nad paskiem': 'Scroll wheel volume on player bar',
-        'Logarytmiczna regulacja głośności': 'Logarithmic volume curve',
-        'Pomijaj utwory z łapką w dół': 'Skip disliked tracks',
-        'Preferuj wersję Audio zamiast teledysku': 'Prefer Audio over music video',
-        'Płynne ściszanie przy pauzie/starcie': 'Smooth fade on play/pause',
-        'Płynne przejście między utworami (Crossfade)': 'Crossfade between tracks',
-        'Czas Crossfade (s)': 'Crossfade duration (s)',
-        'Wznów ostatni utwór po uruchomieniu': 'Resume last track on launch',
-        'Blokada powtórzeń (Anti-Repeat)': 'Anti-Repeat protection',
-        'Pauzuj po wyciszeniu (Mute)': 'Pause when muted',
-        'Globalne skróty klawiszowe': 'Global Hotkeys',
-        'Zastosuj skróty': 'Apply hotkeys',
+        'Włącz Equalizer 5-pasmowy': 'Enable 5-band Equalizer',
+        'Własny': 'Custom',
+        'Preset EQ': 'EQ Preset',
+        'Wyłącznik czasowy (Sleep Timer)': 'Sleep Timer',
+        'Wstrzymaj muzykę': 'Pause music',
+        'Zamknij aplikację': 'Close app',
+        'Akcja po zakończeniu': 'Action on finish',
+        'Po utworze': 'After track',
+        'Czas słuchania': 'Listening time',
+        'Odtworzone utwory': 'Tracks played',
+        'Top 5 wykonawców': 'Top 5 artists',
+        'Top 5 utworów': 'Top 5 tracks',
+        'Ostatnio odtwarzane (kliknij, aby włączyć)': 'Recently played (click to play)',
+        'Eksportuj .json': 'Export .json',
+        'Importuj .json': 'Import .json',
         'Wyczyść statystyki': 'Clear stats',
         'Statystyki wyczyszczone': 'Statistics cleared',
-        'Eksportuj': 'Export',
-        'Importuj': 'Import',
+        'Brak zebranych danych — słuchaj muzyki, a statystyki zaktualizują się same.': 'No data yet — listen to music and stats will update automatically.',
+        'Brak utworów w historii.': 'No tracks in history.',
+        'Brak niedawno odtwarzanych utworów.': 'No recently played tracks.',
+        '🎯 Wskaż myszką element do usunięcia': '🎯 Pick element to hide with mouse',
+        'Tryb czystej strony głównej (anty-losowe sekcje)': 'Clean Home mode (hide random sections)',
+        'Pokazuj na Głównej TYLKO dozwolone': 'Show ONLY allowed sections on Home',
+        'Ukrywaj sekcje zawierające słowa (po przecinku):': 'Hide sections containing words (comma-separated):',
+        'np. hity, dance, społeczności, na żywo, nowości': 'e.g. hits, dance, community, live, new',
+        'Szybkie ukrywanie': 'Quick Hide',
+        'Ukryj „Od społeczności”': 'Hide "From the community"',
+        'Ukryj Podcasty / Programy': 'Hide Podcasts / Shows',
+        'Ukryj „Teledyski”': 'Hide "Music videos"',
+        'Ukryj „Samples” / klipy': 'Hide "Samples" / clips',
+        'Ukryj „Listy przebojów”': 'Hide "Charts"',
+        'Ukryj paski nastrojów u góry': 'Hide mood pills at top',
+        'Ukryj przycisk Cast': 'Hide Cast button',
+        'Sekcje na aktualnej stronie': 'Sections on current page',
+        'Odśwież': 'Refresh',
+        'Ukryte ręcznie i wybrane myszką': 'Manually hidden & picked elements',
+        'Przywróć wszystkie ukryte': 'Restore all hidden',
+        'Własny kod CSS': 'Custom CSS',
+        'Eksport / Import konfiguracji i statystyk (JSON)': 'Export / Import config & stats (JSON)',
+        'Tu możesz wkleić wyeksportowany JSON motywu lub pełnego backupu...': 'Paste exported theme or full backup JSON here...',
+        'Kopiuj JSON': 'Copy JSON',
+        'Wczytaj JSON': 'Load JSON',
+        'Pobierz backup .json': 'Download backup .json',
+        'Wczytaj z pliku .json': 'Load from .json file',
         'Resetuj wszystko': 'Reset all',
+        'Ctrl+K: Paleta • Ctrl+Shift+T: Panel': 'Ctrl+K: Palette • Ctrl+Shift+T: Panel',
+        'Brak zapisanych własnych motywów.': 'No saved custom themes.',
+        'Brak sekcji z nagłówkami na tym ekranie (przewiń stronę główną i kliknij Odśwież).': 'No titled sections on this screen (scroll Home and click Refresh).',
+        'Pokaż': 'Show',
+        'Brak ręcznie ukrytych sekcji ani elementów.': 'No manually hidden sections or elements.',
+        'Przywróć': 'Restore',
         'Zapisz motyw': 'Save theme',
+        'Sprawdź aktualizacje': 'Check for updates',
+        'Sprawdzanie...': 'Checking...',
         'Szybki EQ i wyjście audio': 'Quick EQ & Audio Output',
         'Equalizer': 'Equalizer',
         'Tryb nocny': 'Night mode',
@@ -3553,7 +3673,7 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
 
     function applyLanguageToDom(rootEl) {
         if (!rootEl) return;
-        const nodes = rootEl.querySelectorAll('.ytm-tp-title, .ytm-tp-pill, .ytm-tp-tab, .ytm-tp-section-label, .ytm-tp-row > span, .ytm-tp-btn, .prism-eq-title, .prism-eq-row > span, .prism-eq-pill');
+        const nodes = rootEl.querySelectorAll('.ytm-tp-title, .ytm-tp-pill, .ytm-tp-tab, .ytm-tp-section-label, .ytm-tp-row > span, .ytm-tp-row > label, .ytm-tp-select option, .ytm-tp-btn, .ytm-tp-hint, .ytm-tp-footer span, .ytm-stat-label, .ytm-tp-empty, .prism-eq-title, .prism-eq-row > span, .prism-eq-pill');
         nodes.forEach((el) => {
             if (!el || el.children.length > 0) return;
             if (!el.dataset.plText) {
@@ -3564,6 +3684,43 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
             const nextTxt = tr(el.dataset.plText);
             if (el.textContent !== nextTxt) el.textContent = nextTxt;
         });
+        const phNodes = rootEl.querySelectorAll('input[placeholder], textarea[placeholder]');
+        phNodes.forEach((el) => {
+            if (!el.dataset.plPlaceholder) {
+                const rawPh = (el.placeholder || '').trim();
+                if (!rawPh) return;
+                el.dataset.plPlaceholder = rawPh;
+            }
+            const nextPh = tr(el.dataset.plPlaceholder);
+            if (el.placeholder !== nextPh) el.placeholder = nextPh;
+        });
+    }
+
+    let updateCornerNoticeTimer = null;
+    function showUpdateCornerNotice(message) {
+        if (!document.body || !message) return;
+        let el = document.getElementById('prism-update-toast');
+        if (!el) {
+            el = document.createElement('div');
+            el.id = 'prism-update-toast';
+            el.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2147483644;max-width:340px;padding:12px 16px;border-radius:14px;background:rgba(16,16,24,0.92);border:1px solid rgba(255,255,255,0.16);box-shadow:0 12px 32px rgba(0,0,0,0.55);color:#fff;font-size:13px;font-weight:500;cursor:pointer;opacity:0;transform:translateY(8px);transition:opacity 0.2s ease, transform 0.2s ease;';
+            el.addEventListener('click', () => el.remove());
+            document.body.appendChild(el);
+        }
+        el.textContent = message;
+        requestAnimationFrame(() => {
+            el.style.opacity = '1';
+            el.style.transform = 'translateY(0)';
+        });
+        if (updateCornerNoticeTimer) clearTimeout(updateCornerNoticeTimer);
+        updateCornerNoticeTimer = setTimeout(() => {
+            updateCornerNoticeTimer = null;
+            if (el.parentNode) {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(8px)';
+                setTimeout(() => { if (el.parentNode) el.remove(); }, 220);
+            }
+        }, 4200);
     }
 
     // === Funkcje dodatkowe: Toast, WebAudio EQ/Normalizacja, Kółko głośności, SponsorBlock, Auto-Skip, Sleep Timer, Teksty LRCLIB ===
@@ -6051,6 +6208,48 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
         headerRight.style.alignItems = 'center';
         headerRight.style.gap = '6px';
 
+        const updateCheckBtn = document.createElement('button');
+        updateCheckBtn.type = 'button';
+        updateCheckBtn.id = 'prism-check-update-btn';
+        updateCheckBtn.className = 'ytm-tp-pill';
+        updateCheckBtn.style.padding = '4px 10px';
+        updateCheckBtn.style.fontSize = '11px';
+        updateCheckBtn.style.whiteSpace = 'nowrap';
+        updateCheckBtn.textContent = 'Sprawdź aktualizacje';
+        let isCheckingUpdate = false;
+        updateCheckBtn.addEventListener('click', () => {
+            if (isCheckingUpdate) return;
+            if (!ipcRenderer) {
+                window.open('https://github.com/polsacik67/PrismPlay/releases', '_blank', 'noopener');
+                return;
+            }
+            isCheckingUpdate = true;
+            updateCheckBtn.disabled = true;
+            updateCheckBtn.textContent = tr('Sprawdzanie...');
+            ipcRenderer.invoke('ytm-check-update').then((res) => {
+                isCheckingUpdate = false;
+                updateCheckBtn.disabled = false;
+                updateCheckBtn.textContent = tr('Sprawdź aktualizacje');
+                if (!res || !res.ok) {
+                    showToast(currentTheme.language === 'en' ? 'Failed to check for updates' : 'Nie udało się sprawdzić aktualizacji');
+                    return;
+                }
+                if (!res.hasUpdate) {
+                    showUpdateCornerNotice(currentTheme.language === 'en'
+                        ? 'You are using the latest version of PrismPlay.'
+                        : 'Używasz najnowszej wersji PrismPlay.');
+                    return;
+                }
+                showUpdateModal(res);
+            }).catch(() => {
+                isCheckingUpdate = false;
+                updateCheckBtn.disabled = false;
+                updateCheckBtn.textContent = tr('Sprawdź aktualizacje');
+                showToast(currentTheme.language === 'en' ? 'Failed to check for updates' : 'Nie udało się sprawdzić aktualizacji');
+            });
+        });
+        headerRight.appendChild(updateCheckBtn);
+
         const langBtn = document.createElement('button');
         langBtn.type = 'button';
         langBtn.className = 'ytm-tp-close';
@@ -7584,6 +7783,130 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
         return panel;
     }
 
+    function showUpdateModal(info) {
+        if (!document.body || !info) return;
+        let backdrop = document.getElementById('prism-update-backdrop');
+        if (backdrop) backdrop.remove();
+
+        const isEn = currentTheme.language === 'en';
+        backdrop = document.createElement('div');
+        backdrop.id = 'prism-update-backdrop';
+        backdrop.style.cssText = 'position:fixed;inset:0;z-index:2147483645;background:rgba(0,0,0,0.62);display:flex;align-items:center;justify-content:center;padding:16px;';
+
+        const modal = document.createElement('div');
+        modal.id = 'prism-update-modal';
+        modal.style.cssText = 'width:100%;max-width:420px;border-radius:18px;padding:20px 22px;background:rgba(16,16,24,0.96);border:1px solid rgba(255,255,255,0.16);box-shadow:0 24px 64px rgba(0,0,0,0.65);color:#fff;font-family:inherit;';
+
+        const titleEl = document.createElement('div');
+        titleEl.style.cssText = 'font-size:17px;font-weight:700;margin-bottom:8px;';
+        titleEl.textContent = isEn ? 'Update available' : 'Dostępna aktualizacja';
+
+        const msgEl = document.createElement('div');
+        msgEl.style.cssText = 'font-size:13.5px;line-height:1.5;color:rgba(255,255,255,0.84);margin-bottom:14px;';
+        msgEl.textContent = isEn
+            ? `Update available from version ${info.currentVersion} to ${info.latestVersion}.`
+            : `Dostępna aktualizacja z wersji ${info.currentVersion} na ${info.latestVersion}.`;
+
+        const progWrap = document.createElement('div');
+        progWrap.style.cssText = 'display:none;margin-bottom:14px;';
+        const progTxt = document.createElement('div');
+        progTxt.style.cssText = 'font-size:12px;color:rgba(255,255,255,0.75);margin-bottom:6px;';
+        const progTrack = document.createElement('div');
+        progTrack.style.cssText = 'height:7px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;';
+        const progFill = document.createElement('div');
+        progFill.style.cssText = 'height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#ff375f,#a855f7);transition:width 0.12s linear;';
+        progTrack.appendChild(progFill);
+        progWrap.appendChild(progTxt);
+        progWrap.appendChild(progTrack);
+
+        const btnRow = document.createElement('div');
+        btnRow.style.cssText = 'display:flex;justify-content:flex-end;gap:10px;';
+
+        const laterBtn = document.createElement('button');
+        laterBtn.type = 'button';
+        laterBtn.className = 'ytm-tp-btn';
+        laterBtn.textContent = isEn ? 'Later' : 'Później';
+
+        const nowBtn = document.createElement('button');
+        nowBtn.type = 'button';
+        nowBtn.className = 'ytm-tp-btn ytm-tp-btn-primary';
+        nowBtn.textContent = isEn ? 'Update now' : 'Zaktualizuj teraz';
+
+        let isDownloading = false;
+        const onProgress = (_evt, p) => {
+            if (!p) return;
+            const pct = Math.max(0, Math.min(100, Number(p.percent) || 0));
+            progFill.style.width = `${pct}%`;
+            progTxt.textContent = isEn
+                ? `Downloading update... ${pct}% (${p.receivedMB || '0'} / ${p.totalMB || '?'} MB)`
+                : `Pobieranie aktualizacji... ${pct}% (${p.receivedMB || '0'} / ${p.totalMB || '?'} MB)`;
+        };
+
+        const cleanupModal = () => {
+            if (isDownloading) return;
+            if (ipcRenderer && typeof ipcRenderer.removeListener === 'function') {
+                ipcRenderer.removeListener('ytm-update-progress', onProgress);
+            }
+            backdrop.remove();
+        };
+
+        laterBtn.addEventListener('click', cleanupModal);
+        backdrop.addEventListener('click', (e) => {
+            if (e.target === backdrop) cleanupModal();
+        });
+
+        nowBtn.addEventListener('click', () => {
+            if (isDownloading) return;
+            if (!info.downloadUrl) {
+                window.open(info.releaseUrl || 'https://github.com/polsacik67/PrismPlay/releases', '_blank', 'noopener');
+                cleanupModal();
+                return;
+            }
+            isDownloading = true;
+            laterBtn.disabled = true;
+            nowBtn.disabled = true;
+            nowBtn.textContent = isEn ? 'Downloading...' : 'Pobieranie...';
+            progWrap.style.display = 'block';
+            progTxt.textContent = isEn ? 'Connecting to GitHub...' : 'Łączenie z GitHubem...';
+            if (ipcRenderer && typeof ipcRenderer.on === 'function') {
+                ipcRenderer.on('ytm-update-progress', onProgress);
+            }
+            ipcRenderer.invoke('ytm-install-update', { downloadUrl: info.downloadUrl }).then((res) => {
+                if (res && res.ok) {
+                    progFill.style.width = '100%';
+                    progTxt.textContent = isEn ? 'Launching installer...' : 'Uruchamianie instalatora...';
+                } else {
+                    isDownloading = false;
+                    laterBtn.disabled = false;
+                    nowBtn.disabled = false;
+                    nowBtn.textContent = isEn ? 'Update now' : 'Zaktualizuj teraz';
+                    if (ipcRenderer && typeof ipcRenderer.removeListener === 'function') {
+                        ipcRenderer.removeListener('ytm-update-progress', onProgress);
+                    }
+                    progTxt.textContent = (isEn ? 'Update failed: ' : 'Błąd aktualizacji: ') + (res && res.error ? res.error : '');
+                }
+            }).catch(() => {
+                isDownloading = false;
+                laterBtn.disabled = false;
+                nowBtn.disabled = false;
+                nowBtn.textContent = isEn ? 'Update now' : 'Zaktualizuj teraz';
+                if (ipcRenderer && typeof ipcRenderer.removeListener === 'function') {
+                    ipcRenderer.removeListener('ytm-update-progress', onProgress);
+                }
+                progTxt.textContent = isEn ? 'Download error' : 'Błąd pobierania';
+            });
+        });
+
+        btnRow.appendChild(laterBtn);
+        btnRow.appendChild(nowBtn);
+        modal.appendChild(titleEl);
+        modal.appendChild(msgEl);
+        modal.appendChild(progWrap);
+        modal.appendChild(btnRow);
+        backdrop.appendChild(modal);
+        document.body.appendChild(backdrop);
+    }
+
     function togglePanel(forceOpen) {
         const panel = buildFloatingPanel();
         if (typeof forceOpen === 'boolean') {
@@ -8103,8 +8426,9 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
         }
     }
 
-    let onboardingLang = /^pl/i.test(navigator.language || '') ? 'pl' : 'en';
+    let onboardingLang = currentTheme.language === 'en' ? 'en' : 'pl';
     function openOnboardingModal() {
+        onboardingLang = currentTheme.language === 'en' ? 'en' : 'pl';
         if (typeof window !== 'undefined' && window.__prismElectronBridge) return;
         let backdrop = document.getElementById('prism-onboarding-backdrop');
         if (!backdrop) {

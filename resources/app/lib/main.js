@@ -273,17 +273,32 @@
       function getThemeConfigPath() {
         return path.join(electron_1.app.getPath('userData'), 'theme-config.json');
       }
+      function readInstallerLang() {
+        try {
+          const lp = path.join(electron_1.app.getPath('userData'), 'prism-lang.txt');
+          if (fs_1.default.existsSync(lp)) {
+            const v = String(fs_1.default.readFileSync(lp, 'utf8') || '').trim().toLowerCase();
+            if (v === 'en' || v === 'pl') return v;
+          }
+        } catch (_e) {}
+        return '';
+      }
       function readSavedThemeConfig() {
+        const instLang = readInstallerLang();
         try {
           const themePath = getThemeConfigPath();
           if (fs_1.default.existsSync(themePath)) {
-            return JSON.parse(fs_1.default.readFileSync(themePath, 'utf8'));
+            const parsed = JSON.parse(fs_1.default.readFileSync(themePath, 'utf8'));
+            if (parsed && typeof parsed === 'object' && !parsed.language && instLang) {
+              parsed.language = instLang;
+            }
+            return parsed;
           }
         }
         catch (err) {
           log.error('ytm-theme-get ERROR:', err);
         }
-        return null;
+        return instLang ? { language: instLang } : null;
       }
       electron_1.ipcMain.handle('ytm-theme-get', () => readSavedThemeConfig());
       electron_1.ipcMain.handle('ytm-theme-save', async (_event, config) => {
@@ -542,16 +557,59 @@
         catch (_err) {}
       }
 
+      function pinPrismPlayToTaskbar() {
+        try {
+          const cp = nativeRequire('child_process');
+          const os = nativeRequire('os');
+          const exePath = process.execPath;
+          const workDir = path.dirname(exePath);
+          const startLnk = path.join(os.homedir(), 'AppData', 'Roaming', 'Microsoft', 'Windows', 'Start Menu', 'Programs', 'PrismPlay', 'PrismPlay.lnk');
+          const tempLnk = path.join(os.tmpdir(), 'PrismPlay.lnk');
+          const lnkPath = fs_1.default.existsSync(startLnk) ? startLnk : tempLnk;
+          const psScript = [
+            "$ErrorActionPreference = 'SilentlyContinue'",
+            "$lnk = '" + lnkPath.replace(/'/g, "''") + "'",
+            "if (-not (Test-Path $lnk)) {",
+            "  $ws = New-Object -ComObject WScript.Shell",
+            "  $sc = $ws.CreateShortcut($lnk)",
+            "  $sc.TargetPath = '" + exePath.replace(/'/g, "''") + "'",
+            "  $sc.WorkingDirectory = '" + workDir.replace(/'/g, "''") + "'",
+            "  $sc.IconLocation = '" + exePath.replace(/'/g, "''") + ",0'",
+            "  $sc.Save()",
+            "}",
+            "$sh = New-Object -ComObject Shell.Application",
+            "$fld = $sh.NameSpace((Split-Path -Parent $lnk))",
+            "$itm = $fld.ParseName((Split-Path -Leaf $lnk))",
+            "$pinned = $false",
+            "if ($itm) {",
+            "  foreach ($v in $itm.Verbs()) {",
+            "    $n = ($v.Name -replace '&','').Trim()",
+            "    if ($n -match 'taskbar|paska zada|pasku zada') { $v.DoIt(); $pinned = $true; break }",
+            "  }",
+            "}",
+            "if ($pinned) { Write-Output 'PINNED_OK' } else { Write-Output 'PIN_MANUAL' }"
+          ].join('; ');
+          cp.execFile('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', psScript], { windowsHide: true }, (_err, stdout) => {
+            if (!String(stdout || '').includes('PINNED_OK') && fs_1.default.existsSync(lnkPath)) {
+              electron_1.shell.showItemInFolder(lnkPath);
+            }
+          });
+        } catch (_err) {}
+      }
+
       function syncCustomTrayMenu() {
         if (!customTray || customTray.isDestroyed()) return;
+        const savedCfg = readSavedThemeConfig();
+        const isEn = Boolean(savedCfg && savedCfg.language === 'en');
         const menu = electron_1.Menu.buildFromTemplate([
-          { label: 'Odtwórz / Pauza', click: () => sendMediaAction('toggle') },
-          { label: 'Następny utwór', click: () => sendMediaAction('next') },
-          { label: 'Poprzedni utwór', click: () => sendMediaAction('prev') },
-          { label: 'Polub utwór', click: () => sendMediaAction('like') },
+          { label: isEn ? 'Play / Pause' : 'Odtwórz / Pauza', click: () => sendMediaAction('toggle') },
+          { label: isEn ? 'Next track' : 'Następny utwór', click: () => sendMediaAction('next') },
+          { label: isEn ? 'Previous track' : 'Poprzedni utwór', click: () => sendMediaAction('prev') },
+          { label: isEn ? 'Like track' : 'Polub utwór', click: () => sendMediaAction('like') },
           { type: 'separator' },
+          { label: isEn ? 'Pin to Taskbar' : 'Przypnij do paska zadań', click: () => pinPrismPlayToTaskbar() },
           {
-            label: 'Pokaż / Ukryj okno',
+            label: isEn ? 'Show / Hide window' : 'Pokaż / Ukryj okno',
             click: () => {
               if (!mainWindow || mainWindow.isDestroyed()) return;
               if (mainWindow.isVisible() && !mainWindow.isMinimized()) {
@@ -565,7 +623,7 @@
           },
           { type: 'separator' },
           {
-            label: 'Zamknij całkowicie',
+            label: isEn ? 'Quit completely' : 'Zamknij całkowicie',
             click: () => {
               isQuitting = true;
               electron_1.app.quit();
@@ -708,6 +766,167 @@
       }
 
       electron_1.ipcMain.handle('ytm-shortcuts-status', () => ({ ...lastShortcutStatuses }));
+
+      function compareSemver(a, b) {
+        const pa = String(a || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+        const pb = String(b || '').replace(/^v/i, '').split('.').map((n) => parseInt(n, 10) || 0);
+        for (let i = 0; i < 3; i++) {
+          const da = pa[i] || 0;
+          const db = pb[i] || 0;
+          if (da > db) return 1;
+          if (da < db) return -1;
+        }
+        return 0;
+      }
+
+      function isAllowedGithubUpdateUrl(rawUrl) {
+        return typeof rawUrl === 'string' && (
+          rawUrl.startsWith('https://github.com/') ||
+          rawUrl.startsWith('https://objects.githubusercontent.com/') ||
+          rawUrl.startsWith('https://release-assets.githubusercontent.com/')
+        );
+      }
+
+      electron_1.ipcMain.handle('ytm-check-update', async () => {
+        const currentVersion = String(electron_1.app.getVersion() || '1.1.0').replace(/^v/i, '');
+        return new Promise((resolve) => {
+          try {
+            const https = nativeRequire('https');
+            const req = https.get('https://api.github.com/repos/polsacik67/PrismPlay/releases/latest', {
+              timeout: 8000,
+              headers: {
+                'User-Agent': 'PrismPlay/' + currentVersion,
+                'Accept': 'application/vnd.github+json'
+              }
+            }, (res) => {
+              const chunks = [];
+              let total = 0;
+              res.on('data', (c) => {
+                total += c.length;
+                if (total <= 512 * 1024) chunks.push(c);
+              });
+              res.on('end', () => {
+                try {
+                  if (res.statusCode === 404) {
+                    resolve({ ok: true, currentVersion, latestVersion: currentVersion, hasUpdate: false, releaseUrl: 'https://github.com/polsacik67/PrismPlay/releases' });
+                    return;
+                  }
+                  if (res.statusCode < 200 || res.statusCode >= 300) {
+                    resolve({ ok: false, error: 'HTTP ' + res.statusCode });
+                    return;
+                  }
+                  const json = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+                  const latestVersion = String(json.tag_name || json.name || '').trim().replace(/^v/i, '');
+                  if (!latestVersion) {
+                    resolve({ ok: true, currentVersion, latestVersion: currentVersion, hasUpdate: false, releaseUrl: 'https://github.com/polsacik67/PrismPlay/releases' });
+                    return;
+                  }
+                  const assets = Array.isArray(json.assets) ? json.assets : [];
+                  const setupAsset = assets.find((a) => a && typeof a.name === 'string' && /PrismPlay-Setup\.exe$/i.test(a.name))
+                    || assets.find((a) => a && typeof a.name === 'string' && /Setup.*\.exe$/i.test(a.name));
+                  const downloadUrl = setupAsset && isAllowedGithubUpdateUrl(setupAsset.browser_download_url) ? setupAsset.browser_download_url : '';
+                  resolve({
+                    ok: true,
+                    currentVersion,
+                    latestVersion,
+                    hasUpdate: compareSemver(latestVersion, currentVersion) > 0,
+                    downloadUrl,
+                    releaseUrl: String(json.html_url || 'https://github.com/polsacik67/PrismPlay/releases')
+                  });
+                } catch (e) {
+                  resolve({ ok: false, error: e && e.message ? e.message : 'Parse error' });
+                }
+              });
+              res.on('error', (e) => resolve({ ok: false, error: e && e.message ? e.message : 'Network error' }));
+            });
+            req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: 'Timeout' }); });
+            req.on('error', (e) => resolve({ ok: false, error: e && e.message ? e.message : 'Network error' }));
+          } catch (err) {
+            resolve({ ok: false, error: err && err.message ? err.message : 'Error' });
+          }
+        });
+      });
+
+      electron_1.ipcMain.handle('ytm-install-update', async (_event, payload) => {
+        const downloadUrl = payload && typeof payload.downloadUrl === 'string' ? payload.downloadUrl.trim() : '';
+        if (!isAllowedGithubUpdateUrl(downloadUrl)) {
+          return { ok: false, error: 'Invalid update URL' };
+        }
+        const os = nativeRequire('os');
+        const pathMod = nativeRequire('path');
+        const fsMod = nativeRequire('fs');
+        const https = nativeRequire('https');
+        const cp = nativeRequire('child_process');
+        const destPath = pathMod.join(os.tmpdir(), 'PrismPlay-Setup-Update.exe');
+
+        const downloadWithRedirects = (urlStr, redirectsLeft) => new Promise((resolve) => {
+          try {
+            const req = https.get(urlStr, {
+              timeout: 30000,
+              headers: { 'User-Agent': 'PrismPlay-Updater' }
+            }, (res) => {
+              if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location && redirectsLeft > 0) {
+                res.resume();
+                const nextUrl = res.headers.location;
+                if (!isAllowedGithubUpdateUrl(nextUrl)) {
+                  resolve({ ok: false, error: 'Blocked redirect host' });
+                  return;
+                }
+                downloadWithRedirects(nextUrl, redirectsLeft - 1).then(resolve);
+                return;
+              }
+              if (res.statusCode < 200 || res.statusCode >= 300) {
+                res.resume();
+                resolve({ ok: false, error: 'HTTP ' + res.statusCode });
+                return;
+              }
+              const totalBytes = parseInt(res.headers['content-length'] || '0', 10) || 0;
+              let receivedBytes = 0;
+              let lastSentPct = -1;
+              const out = fsMod.createWriteStream(destPath);
+              res.on('data', (chunk) => {
+                receivedBytes += chunk.length;
+                if (totalBytes > 0 && mainWindow && !mainWindow.isDestroyed()) {
+                  const pct = Math.min(100, Math.round((receivedBytes / totalBytes) * 100));
+                  if (pct !== lastSentPct) {
+                    lastSentPct = pct;
+                    mainWindow.webContents.send('ytm-update-progress', {
+                      percent: pct,
+                      receivedMB: (receivedBytes / (1024 * 1024)).toFixed(1),
+                      totalMB: (totalBytes / (1024 * 1024)).toFixed(1)
+                    });
+                  }
+                }
+              });
+              res.pipe(out);
+              out.on('finish', () => {
+                out.close(() => resolve({ ok: true, path: destPath }));
+              });
+              out.on('error', (err) => {
+                try { fsMod.unlinkSync(destPath); } catch (_e) {}
+                resolve({ ok: false, error: err && err.message ? err.message : 'Write error' });
+              });
+            });
+            req.on('timeout', () => { req.destroy(); resolve({ ok: false, error: 'Timeout' }); });
+            req.on('error', (e) => resolve({ ok: false, error: e && e.message ? e.message : 'Network error' }));
+          } catch (err) {
+            resolve({ ok: false, error: err && err.message ? err.message : 'Error' });
+          }
+        });
+
+        const dl = await downloadWithRedirects(downloadUrl, 5);
+        if (!dl.ok) return dl;
+        try {
+          cp.spawn(destPath, [], { detached: true, stdio: 'ignore' }).unref();
+          setTimeout(() => {
+            isQuitting = true;
+            electron_1.app.quit();
+          }, 350);
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err && err.message ? err.message : 'Launch error' };
+        }
+      });
 
       electron_1.ipcMain.handle('ytm-window-control', (_event, cmd) => {
         if (!mainWindow || mainWindow.isDestroyed()) return null;

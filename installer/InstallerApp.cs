@@ -13,10 +13,39 @@ namespace YtmInstaller
 {
     public static class InstallerProgram
     {
+        private static void TryPinShortcutToTaskbar(string shortcutPath)
+        {
+            try
+            {
+                if (string.IsNullOrEmpty(shortcutPath) || !File.Exists(shortcutPath)) return;
+                string dir = Path.GetDirectoryName(shortcutPath);
+                string file = Path.GetFileName(shortcutPath);
+                Type shellType = Type.GetTypeFromProgID("Shell.Application");
+                if (shellType == null) return;
+                dynamic shell = Activator.CreateInstance(shellType);
+                dynamic folder = shell.NameSpace(dir);
+                dynamic item = folder.ParseName(file);
+                if (item == null) return;
+                foreach (dynamic verb in item.Verbs())
+                {
+                    string name = (verb.Name as string ?? string.Empty).Replace("&", "").Trim();
+                    if (name.IndexOf("taskbar", StringComparison.OrdinalIgnoreCase) >= 0
+                        || name.IndexOf("paska zadań", StringComparison.OrdinalIgnoreCase) >= 0
+                        || name.IndexOf("pasku zadań", StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        verb.DoIt();
+                        break;
+                    }
+                }
+            }
+            catch { }
+        }
+
         private static long PerformInstallCore(
             string targetDir,
             bool addDesktop,
             bool addStart,
+            bool pinTaskbar,
             bool registerUninstall,
             Action<int, int> onProgress)
         {
@@ -131,8 +160,9 @@ namespace YtmInstaller
                     Environment.GetFolderPath(Environment.SpecialFolder.StartMenu),
                     "Programs",
                     SharedTheme.AppDisplayName);
+                string startLnk = Path.Combine(startFolder, SharedTheme.AppDisplayName + ".lnk");
                 SharedTheme.CreateShortcut(
-                    Path.Combine(startFolder, SharedTheme.AppDisplayName + ".lnk"),
+                    startLnk,
                     mainExe,
                     normalizedDest,
                     SharedTheme.AppDisplayName);
@@ -141,6 +171,16 @@ namespace YtmInstaller
                     uninstallPath,
                     normalizedDest,
                     "Odinstaluj " + SharedTheme.AppDisplayName);
+                if (pinTaskbar)
+                {
+                    TryPinShortcutToTaskbar(startLnk);
+                }
+            }
+            else if (pinTaskbar)
+            {
+                string tempLnk = Path.Combine(Path.GetTempPath(), SharedTheme.AppDisplayName + ".lnk");
+                SharedTheme.CreateShortcut(tempLnk, mainExe, normalizedDest, SharedTheme.AppDisplayName);
+                TryPinShortcutToTaskbar(tempLnk);
             }
 
             if (registerUninstall)
@@ -210,7 +250,7 @@ namespace YtmInstaller
                 {
                     try
                     {
-                        PerformInstallCore(silentDir, addDesktop, addStart, registerUninstall, null);
+                        PerformInstallCore(silentDir, addDesktop, addStart, false, registerUninstall, null);
                         return 0;
                     }
                     catch
@@ -233,7 +273,7 @@ namespace YtmInstaller
                 "Instalator " + SharedTheme.AppDisplayName,
                 "Nieoficjalny klient desktopowy • Dynamic Glass Edition",
                 560,
-                495,
+                525,
                 out contentHost,
                 out statusBadge,
                 out closeBtn,
@@ -351,10 +391,12 @@ namespace YtmInstaller
 
             CheckBox chkDesktop = SharedTheme.CreateGlassCheckBox("Utwórz skrót na Pulpicie", true);
             CheckBox chkStartMenu = SharedTheme.CreateGlassCheckBox("Dodaj do Menu Start (wraz z deinstalatorem)", true);
+            CheckBox chkTaskbar = SharedTheme.CreateGlassCheckBox("Przypnij do paska zadań", false);
             CheckBox chkLaunchAfter = SharedTheme.CreateGlassCheckBox("Uruchom aplikację po instalacji", true);
 
             optsStack.Children.Add(chkDesktop);
             optsStack.Children.Add(chkStartMenu);
+            optsStack.Children.Add(chkTaskbar);
             optsStack.Children.Add(chkLaunchAfter);
             optsCard.Child = optsStack;
 
@@ -437,6 +479,7 @@ namespace YtmInstaller
                 browseBtn.Content = isEn ? "Browse..." : "Przeglądaj...";
                 chkDesktop.Content = isEn ? "Create Desktop shortcut" : "Utwórz skrót na Pulpicie";
                 chkStartMenu.Content = isEn ? "Add to Start Menu (with uninstaller)" : "Dodaj do Menu Start (wraz z deinstalatorem)";
+                chkTaskbar.Content = isEn ? "Pin to Taskbar" : "Przypnij do paska zadań";
                 chkLaunchAfter.Content = isEn ? "Launch app after installation" : "Uruchom aplikację po instalacji";
                 if (!isInstalling && !installedOk)
                 {
@@ -518,6 +561,7 @@ namespace YtmInstaller
 
                 bool addDesktop = chkDesktop.IsChecked == true;
                 bool addStart = chkStartMenu.IsChecked == true;
+                bool pinTaskbar = chkTaskbar.IsChecked == true;
                 bool launchNow = chkLaunchAfter.IsChecked == true;
 
                 isInstalling = true;
@@ -528,6 +572,7 @@ namespace YtmInstaller
                 pathBoxWrap.Opacity = 0.6;
                 chkDesktop.IsEnabled = false;
                 chkStartMenu.IsEnabled = false;
+                chkTaskbar.IsEnabled = false;
                 chkLaunchAfter.IsEnabled = false;
                 cancelBtn.IsEnabled = false;
                 closeBtn.IsEnabled = false;
@@ -538,7 +583,7 @@ namespace YtmInstaller
                 {
                     long totalBytesExtracted = await Task.Run(delegate
                     {
-                        return PerformInstallCore(targetDir, addDesktop, addStart, true, delegate(int curDone, int curTotal)
+                        return PerformInstallCore(targetDir, addDesktop, addStart, pinTaskbar, true, delegate(int curDone, int curTotal)
                         {
                             win.Dispatcher.BeginInvoke(new Action(delegate
                             {
@@ -554,6 +599,34 @@ namespace YtmInstaller
                     isInstalling = false;
                     installedOk = true;
                     installedExePath = Path.Combine(targetDir, SharedTheme.ExeFileName);
+                    try
+                    {
+                        string appDataDir = Path.Combine(
+                            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                            SharedTheme.UserDataFolderName);
+                        Directory.CreateDirectory(appDataDir);
+                        string chosenLang = isEn ? "en" : "pl";
+                        File.WriteAllText(Path.Combine(appDataDir, "prism-lang.txt"), chosenLang, System.Text.Encoding.UTF8);
+                        string themeCfgPath = Path.Combine(appDataDir, "theme-config.json");
+                        if (File.Exists(themeCfgPath))
+                        {
+                            string cfgJson = File.ReadAllText(themeCfgPath, System.Text.Encoding.UTF8);
+                            if (System.Text.RegularExpressions.Regex.IsMatch(cfgJson, "\"language\"\\s*:\\s*\"(pl|en)\""))
+                            {
+                                cfgJson = System.Text.RegularExpressions.Regex.Replace(cfgJson, "\"language\"\\s*:\\s*\"(pl|en)\"", "\"language\": \"" + chosenLang + "\"");
+                            }
+                            else
+                            {
+                                int braceIdx = cfgJson.IndexOf('{');
+                                if (braceIdx >= 0)
+                                {
+                                    cfgJson = cfgJson.Insert(braceIdx + 1, "\n  \"language\": \"" + chosenLang + "\",");
+                                }
+                            }
+                            File.WriteAllText(themeCfgPath, cfgJson, System.Text.Encoding.UTF8);
+                        }
+                    }
+                    catch { }
                     fillBar.Width = progressBar.ActualWidth > 0 ? progressBar.ActualWidth : 480.0;
                     pctTb.Text = "100%";
                     statusBadge.Text = isEn ? "Installed" : "Zainstalowano";
@@ -595,6 +668,7 @@ namespace YtmInstaller
                     pathBoxWrap.Opacity = 1.0;
                     chkDesktop.IsEnabled = true;
                     chkStartMenu.IsEnabled = true;
+                    chkTaskbar.IsEnabled = true;
                     chkLaunchAfter.IsEnabled = true;
                 }
             };
