@@ -372,6 +372,7 @@ const { ipcRenderer, webFrame } = (typeof window !== 'undefined' && window.__pri
         crossfadeSec: 2,
         nightMode: false,
         audioBalance: 0,
+        language: 'pl',
         audioOutputId: 'default',
         blockedTerms: '',
         visualizerEnabled: false,
@@ -722,6 +723,7 @@ const { ipcRenderer, webFrame } = (typeof window !== 'undefined' && window.__pri
         t.audioBalance = clampNum(t.audioBalance, -100, 100, 0);
         t.audioOutputId = typeof raw?.audioOutputId === 'string' && raw.audioOutputId.trim() ? raw.audioOutputId.trim().slice(0, 128) : 'default';
         t.blockedTerms = typeof t.blockedTerms === 'string' ? t.blockedTerms : '';
+        t.language = raw && raw.language === 'en' ? 'en' : 'pl';
         t.visualizerEnabled = Boolean(t.visualizerEnabled);
         t.bassBoost = clampNum(t.bassBoost, 0, 12, 0);
         t.hideHomeBannerCut = raw && raw.hideHomeBannerCut !== undefined ? Boolean(raw.hideHomeBannerCut) : DEFAULT_THEME.hideHomeBannerCut;
@@ -3477,6 +3479,93 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
         return { wrap, input, valSpan, suffix };
     }
 
+    const EN_UI_MAP = {
+        'PrismPlay — Wygląd i funkcje': 'PrismPlay — Appearance & Features',
+        'Własne UI': 'Custom UI',
+        'Akcent z okładki': 'Cover Accent',
+        'Tło z okładki': 'Cover Background',
+        'Motywy': 'Themes',
+        'Szkło': 'Glass',
+        'Układ': 'Layout',
+        'Audio': 'Audio',
+        'Staty': 'Stats',
+        'Ukryj': 'Hide',
+        'CSS': 'CSS',
+        'Gotowe presety kolorystyczne': 'Color Presets',
+        'Kolory własne': 'Custom Colors',
+        'Kolor tła': 'Background color',
+        'Kolor akcentu': 'Accent color',
+        'Kolor tekstu': 'Text color',
+        'Przezroczystość i rozmycie': 'Transparency & Blur',
+        'Styl Dynamic Glass (nowoczesny wygląd)': 'Dynamic Glass style (modern UI)',
+        'Rozmycie szkła (Blur)': 'Glass blur',
+        'Intensywność tła z okładki': 'Cover background intensity',
+        'Pokaż animowane tło z okładki': 'Show animated cover background',
+        'Układ odtwarzacza': 'Player Layout',
+        'Pływający pasek odtwarzacza': 'Floating player bar',
+        'Zaokrąglenie paska': 'Bar corner radius',
+        'Szerokość paska (%)': 'Bar width (%)',
+        'Ukryj pasek reklamowy / baner': 'Hide promo banner',
+        'Korektor dźwięku (Equalizer)': 'Equalizer (EQ)',
+        'Włącz Equalizer (10 pasm)': 'Enable Equalizer (10 bands)',
+        'Preset EQ': 'EQ Preset',
+        'Sub-Bass Boost': 'Sub-Bass Boost',
+        'Normalizacja głośności': 'Volume normalization',
+        'Tryb nocny (kompresja dynamiki)': 'Night mode (dynamic compression)',
+        'Balans L / P': 'L / R Balance',
+        'Urządzenie wyjściowe audio': 'Audio output device',
+        'Domyślne urządzenie systemu': 'System default device',
+        'Widmo audio (Visualizer nad paskiem)': 'Audio Spectrum (Visualizer above bar)',
+        'Odtwarzanie i automatyzacja': 'Playback & Automation',
+        'Pomijaj sponsorowane fragmenty (SponsorBlock)': 'Skip sponsored segments (SponsorBlock)',
+        'Głośność kółkiem myszy nad paskiem': 'Scroll wheel volume on player bar',
+        'Logarytmiczna regulacja głośności': 'Logarithmic volume curve',
+        'Pomijaj utwory z łapką w dół': 'Skip disliked tracks',
+        'Preferuj wersję Audio zamiast teledysku': 'Prefer Audio over music video',
+        'Płynne ściszanie przy pauzie/starcie': 'Smooth fade on play/pause',
+        'Płynne przejście między utworami (Crossfade)': 'Crossfade between tracks',
+        'Czas Crossfade (s)': 'Crossfade duration (s)',
+        'Wznów ostatni utwór po uruchomieniu': 'Resume last track on launch',
+        'Blokada powtórzeń (Anti-Repeat)': 'Anti-Repeat protection',
+        'Pauzuj po wyciszeniu (Mute)': 'Pause when muted',
+        'Globalne skróty klawiszowe': 'Global Hotkeys',
+        'Zastosuj skróty': 'Apply hotkeys',
+        'Wyczyść statystyki': 'Clear stats',
+        'Statystyki wyczyszczone': 'Statistics cleared',
+        'Eksportuj': 'Export',
+        'Importuj': 'Import',
+        'Resetuj wszystko': 'Reset all',
+        'Zapisz motyw': 'Save theme',
+        'Szybki EQ i wyjście audio': 'Quick EQ & Audio Output',
+        'Equalizer': 'Equalizer',
+        'Tryb nocny': 'Night mode',
+        'Normalizacja': 'Normalization',
+        'Wyjście audio': 'Audio output',
+        'Zsynchronizowane teksty (LRCLIB)': 'Synced Lyrics (LRCLIB)',
+        'Przesunięcie tekstu:': 'Lyrics offset:',
+        'Szybki korektor EQ i wyjście audio': 'Quick EQ & Audio Output'
+    };
+
+    function tr(plText) {
+        if (!plText || currentTheme.language !== 'en') return plText;
+        return EN_UI_MAP[plText] || plText;
+    }
+
+    function applyLanguageToDom(rootEl) {
+        if (!rootEl) return;
+        const nodes = rootEl.querySelectorAll('.ytm-tp-title, .ytm-tp-pill, .ytm-tp-tab, .ytm-tp-section-label, .ytm-tp-row > span, .ytm-tp-btn, .prism-eq-title, .prism-eq-row > span, .prism-eq-pill');
+        nodes.forEach((el) => {
+            if (!el || el.children.length > 0) return;
+            if (!el.dataset.plText) {
+                const raw = (el.textContent || '').trim();
+                if (!raw) return;
+                el.dataset.plText = raw;
+            }
+            const nextTxt = tr(el.dataset.plText);
+            if (el.textContent !== nextTxt) el.textContent = nextTxt;
+        });
+    }
+
     // === Funkcje dodatkowe: Toast, WebAudio EQ/Normalizacja, Kółko głośności, SponsorBlock, Auto-Skip, Sleep Timer, Teksty LRCLIB ===
     let toastTimer = null;
     function showToast(msg) {
@@ -3487,7 +3576,7 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
             el.id = 'ytm-toast';
             document.body.appendChild(el);
         }
-        el.textContent = msg;
+        el.textContent = tr(msg);
         el.classList.add('visible');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
@@ -3710,7 +3799,7 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
     let lastAppliedSinkId = '';
     let lastAudioCtxSinkId = '';
     async function listAudioOutputDevices() {
-        const list = [{ deviceId: 'default', label: 'Domyślne urządzenie systemu' }];
+        const list = [{ deviceId: 'default', label: tr('Domyślne urządzenie systemu') }];
         if (!navigator.mediaDevices || typeof navigator.mediaDevices.enumerateDevices !== 'function') {
             return list;
         }
@@ -5956,14 +6045,37 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
         title.className = 'ytm-tp-title';
         title.textContent = 'PrismPlay — Wygląd i funkcje';
         header.appendChild(title);
+
+        const headerRight = document.createElement('div');
+        headerRight.style.display = 'inline-flex';
+        headerRight.style.alignItems = 'center';
+        headerRight.style.gap = '6px';
+
+        const langBtn = document.createElement('button');
+        langBtn.type = 'button';
+        langBtn.className = 'ytm-tp-close';
+        langBtn.style.width = 'auto';
+        langBtn.style.padding = '0 8px';
+        langBtn.style.fontSize = '11px';
+        langBtn.style.fontWeight = '700';
+        langBtn.title = 'Zmień język / Switch language (PL / EN)';
+        langBtn.textContent = currentTheme.language === 'en' ? 'EN' : 'PL';
+        langBtn.addEventListener('click', () => {
+            const nextLang = currentTheme.language === 'en' ? 'pl' : 'en';
+            updateAndSave({ language: nextLang }, true);
+            refreshAllAudioOutputSelects();
+        });
+        headerRight.appendChild(langBtn);
+
         if (options.onClose) {
             const closeBtn = document.createElement('button');
             closeBtn.className = 'ytm-tp-close';
             closeBtn.type = 'button';
             closeBtn.textContent = '✕';
             closeBtn.addEventListener('click', options.onClose);
-            header.appendChild(closeBtn);
+            headerRight.appendChild(closeBtn);
         }
+        header.appendChild(headerRight);
         root.appendChild(header);
         if (options.draggablePanel) {
             makeDraggable(options.draggablePanel, header);
@@ -7450,6 +7562,9 @@ ytmusic-player-bar .content-info-wrapper .ytm-marquee-active:hover {
                     renderStatsPane();
                 }
             }
+            langBtn.textContent = currentTheme.language === 'en' ? 'EN' : 'PL';
+            applyLanguageToDom(root);
+            if (quickEqPopoverEl) applyLanguageToDom(quickEqPopoverEl);
         };
 
         syncCallbacks.add(syncFn);

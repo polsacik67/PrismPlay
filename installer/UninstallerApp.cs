@@ -217,6 +217,9 @@ namespace YtmInstaller
             Grid contentHost;
             TextBlock statusBadge;
             Button closeBtn;
+            TextBlock titleTb;
+            TextBlock subTb;
+            Button langBtn;
             Window win = SharedTheme.CreateGlassShell(
                 "Deinstalator " + SharedTheme.AppDisplayName,
                 "Usuwanie aplikacji • Dynamic Glass Edition",
@@ -224,7 +227,12 @@ namespace YtmInstaller
                 420,
                 out contentHost,
                 out statusBadge,
-                out closeBtn);
+                out closeBtn,
+                out titleTb,
+                out subTb,
+                out langBtn);
+
+            bool isEn = false;
 
             Grid layout = new Grid();
             layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -316,6 +324,55 @@ namespace YtmInstaller
             bool uninstallDone = false;
             bool isUninstalling = false;
 
+            Action applyUninstallerLanguage = delegate
+            {
+                langBtn.Content = isEn ? "EN" : "PL";
+                win.Title = (isEn ? "Uninstall " : "Deinstalator ") + SharedTheme.AppDisplayName;
+                titleTb.Text = (isEn ? "Uninstall " : "Deinstalator ") + SharedTheme.AppDisplayName;
+                subTb.Text = isEn
+                    ? "Removing application • Dynamic Glass Edition"
+                    : "Usuwanie aplikacji • Dynamic Glass Edition";
+                scopeTb.Text = isEn
+                    ? "Desktop shortcuts, Start Menu entries and the Windows Apps entry will also be removed."
+                    : "Usunięte zostaną też skróty z Pulpitu, Menu Start oraz wpis z listy Aplikacje Windows.";
+                chkUserData.Content = hasUserData
+                    ? (isEn ? "Also delete user profile (%APPDATA%: Google session, themes, stats)" : "Usuń również profil użytkownika (%APPDATA%: sesja Google, motywy, statystyki)")
+                    : (isEn ? "No saved user profile (%APPDATA%) found on this PC" : "Brak zapisanego profilu użytkownika (%APPDATA%) na tym komputerze");
+                if (uninstallDone)
+                {
+                    statusBadge.Text = isEn ? "Removed" : "Usunięto";
+                    infoTitle.Text = isEn ? "Application was removed from folder:" : "Aplikacja została usunięta z folderu:";
+                    statusTb.Text = SharedTheme.AppDisplayName + (isEn ? " was successfully uninstalled." : " został pomyślnie odinstalowany.");
+                    uninstallBtn.Content = isEn ? "Finish" : "Zakończ";
+                }
+                else if (!isUninstalling)
+                {
+                    infoTitle.Text = isEn ? "Application will be removed from folder:" : "Aplikacja zostanie usunięta z folderu:";
+                    cancelBtn.Content = isEn ? "Cancel" : "Anuluj";
+                    uninstallBtn.Content = isEn ? "Uninstall" : "Odinstaluj";
+                    if (SharedTheme.IsProtectedDirectory(installDir))
+                    {
+                        statusBadge.Text = isEn ? "Blocked" : "Zablokowano";
+                        statusTb.Text = isEn
+                            ? "For safety reasons, uninstalling from a system folder or Desktop is blocked."
+                            : "Ze względów bezpieczeństwa odmówiono odinstalowania z folderu systemowego lub Pulpitu.";
+                    }
+                    else
+                    {
+                        statusTb.Text = isEn
+                            ? "Click \"Uninstall\" to safely close the app and remove files."
+                            : "Kliknij „Odinstaluj”, aby bezpiecznie zamknąć aplikację i usunąć pliki.";
+                    }
+                }
+            };
+
+            langBtn.Click += delegate
+            {
+                if (isUninstalling) return;
+                isEn = !isEn;
+                applyUninstallerLanguage();
+            };
+
             win.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e)
             {
                 if (isUninstalling) e.Cancel = true;
@@ -331,12 +388,13 @@ namespace YtmInstaller
 
                 bool wipeUserData = hasUserData && chkUserData.IsChecked == true;
                 isUninstalling = true;
+                langBtn.IsEnabled = false;
                 uninstallBtn.IsEnabled = false;
                 cancelBtn.IsEnabled = false;
                 closeBtn.IsEnabled = false;
                 chkUserData.IsEnabled = false;
-                statusBadge.Text = "Usuwanie...";
-                statusTb.Text = "Zamykanie aplikacji i usuwanie plików...";
+                statusBadge.Text = isEn ? "Removing..." : "Usuwanie...";
+                statusTb.Text = isEn ? "Closing app and removing files..." : "Zamykanie aplikacji i usuwanie plików...";
 
                 try
                 {
@@ -360,21 +418,23 @@ namespace YtmInstaller
                     isUninstalling = false;
                     uninstallDone = true;
                     fillBar.Width = progressBar.ActualWidth > 0 ? progressBar.ActualWidth : 440.0;
-                    statusBadge.Text = "Usunięto";
-                    infoTitle.Text = "Aplikacja została usunięta z folderu:";
-                    statusTb.Text = SharedTheme.AppDisplayName + " został pomyślnie odinstalowany.";
+                    statusBadge.Text = isEn ? "Removed" : "Usunięto";
+                    infoTitle.Text = isEn ? "Application was removed from folder:" : "Aplikacja została usunięta z folderu:";
+                    statusTb.Text = SharedTheme.AppDisplayName + (isEn ? " was successfully uninstalled." : " został pomyślnie odinstalowany.");
                     cancelBtn.Visibility = Visibility.Collapsed;
                     closeBtn.IsEnabled = true;
-                    uninstallBtn.Content = "Zakończ";
+                    langBtn.IsEnabled = true;
+                    uninstallBtn.Content = isEn ? "Finish" : "Zakończ";
                     uninstallBtn.IsEnabled = true;
                 }
                 catch (Exception ex)
                 {
                     isUninstalling = false;
-                    statusBadge.Text = "Błąd";
-                    statusTb.Text = "Nie udało się dokończyć deinstalacji: " + ex.Message;
+                    statusBadge.Text = isEn ? "Error" : "Błąd";
+                    statusTb.Text = (isEn ? "Failed to complete uninstall: " : "Nie udało się dokończyć deinstalacji: ") + ex.Message;
                     cancelBtn.IsEnabled = true;
                     closeBtn.IsEnabled = true;
+                    langBtn.IsEnabled = true;
                     uninstallBtn.IsEnabled = true;
                     chkUserData.IsEnabled = hasUserData;
                 }

@@ -226,6 +226,9 @@ namespace YtmInstaller
             Grid contentHost;
             TextBlock statusBadge;
             Button closeBtn;
+            TextBlock titleTb;
+            TextBlock subTb;
+            Button langBtn;
             Window win = SharedTheme.CreateGlassShell(
                 "Instalator " + SharedTheme.AppDisplayName,
                 "Nieoficjalny klient desktopowy • Dynamic Glass Edition",
@@ -233,7 +236,12 @@ namespace YtmInstaller
                 495,
                 out contentHost,
                 out statusBadge,
-                out closeBtn);
+                out closeBtn,
+                out titleTb,
+                out subTb,
+                out langBtn);
+
+            bool isEn = false;
 
             Grid layout = new Grid();
             layout.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
@@ -314,7 +322,7 @@ namespace YtmInstaller
             {
                 using (System.Windows.Forms.FolderBrowserDialog fbd = new System.Windows.Forms.FolderBrowserDialog())
                 {
-                    fbd.Description = "Wybierz folder docelowy dla " + SharedTheme.AppDisplayName;
+                    fbd.Description = (isEn ? "Select destination folder for " : "Wybierz folder docelowy dla ") + SharedTheme.AppDisplayName;
                     fbd.SelectedPath = Directory.Exists(pathBox.Text) ? pathBox.Text : defaultDir;
                     if (fbd.ShowDialog() == System.Windows.Forms.DialogResult.OK && !string.IsNullOrEmpty(fbd.SelectedPath))
                     {
@@ -414,6 +422,48 @@ namespace YtmInstaller
             bool isInstalling = false;
             string installedExePath = string.Empty;
 
+            Action applyInstallerLanguage = delegate
+            {
+                langBtn.Content = isEn ? "EN" : "PL";
+                win.Title = (isEn ? "Setup " : "Instalator ") + SharedTheme.AppDisplayName;
+                titleTb.Text = (isEn ? "Setup " : "Instalator ") + SharedTheme.AppDisplayName;
+                subTb.Text = isEn
+                    ? "Unofficial desktop client • Dynamic Glass Edition"
+                    : "Nieoficjalny klient desktopowy • Dynamic Glass Edition";
+                privacyTxt.Text = isEn
+                    ? "Clean distribution package: contains no private Google cookies, login sessions, themes, or statistics."
+                    : "Czysta paczka dystrybucyjna: nie zawiera żadnych prywatnych ciasteczek Google, sesji logowania, motywów ani statystyk.";
+                pathLbl.Text = isEn ? "Destination folder" : "Folder docelowy instalacji";
+                browseBtn.Content = isEn ? "Browse..." : "Przeglądaj...";
+                chkDesktop.Content = isEn ? "Create Desktop shortcut" : "Utwórz skrót na Pulpicie";
+                chkStartMenu.Content = isEn ? "Add to Start Menu (with uninstaller)" : "Dodaj do Menu Start (wraz z deinstalatorem)";
+                chkLaunchAfter.Content = isEn ? "Launch app after installation" : "Uruchom aplikację po instalacji";
+                if (!isInstalling && !installedOk)
+                {
+                    statusTb.Text = isEn
+                        ? "Ready to install (Uninstall.exe will also be installed)."
+                        : "Gotowy do instalacji (zostanie też zainstalowany deinstalator Uninstall.exe).";
+                    cancelBtn.Content = isEn ? "Cancel" : "Anuluj";
+                    installBtn.Content = isEn ? "Install now" : "Zainstaluj teraz";
+                }
+                else if (installedOk)
+                {
+                    statusBadge.Text = isEn ? "Installed" : "Zainstalowano";
+                    statusTb.Text = isEn
+                        ? "Installation complete! Uninstaller is available in Windows Apps & Start Menu."
+                        : "Instalacja zakończona! Deinstalator jest dostępny w Aplikacje Windows oraz Menu Start.";
+                    cancelBtn.Content = isEn ? "Close" : "Zamknij";
+                    installBtn.Content = (isEn ? "Launch " : "Uruchom ") + SharedTheme.AppDisplayName;
+                }
+            };
+
+            langBtn.Click += delegate
+            {
+                if (isInstalling) return;
+                isEn = !isEn;
+                applyInstallerLanguage();
+            };
+
             win.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e)
             {
                 if (isInstalling) e.Cancel = true;
@@ -434,7 +484,7 @@ namespace YtmInstaller
                 string targetDir = (pathBox.Text ?? string.Empty).Trim();
                 if (string.IsNullOrEmpty(targetDir))
                 {
-                    statusTb.Text = "Podaj prawidłową ścieżkę instalacji.";
+                    statusTb.Text = isEn ? "Please enter a valid installation path." : "Podaj prawidłową ścieżkę instalacji.";
                     return;
                 }
                 try
@@ -443,7 +493,9 @@ namespace YtmInstaller
                     string root = Path.GetPathRoot(targetDir);
                     if (SharedTheme.IsProtectedDirectory(targetDir))
                     {
-                        statusTb.Text = "Wybierz osobny podfolder (np. ...\\" + SharedTheme.AppDisplayName + ") zamiast folderu systemowego lub Pulpitu.";
+                        statusTb.Text = isEn
+                            ? "Choose a dedicated subfolder (e.g. ...\\" + SharedTheme.AppDisplayName + ") instead of a system folder or Desktop."
+                            : "Wybierz osobny podfolder (np. ...\\" + SharedTheme.AppDisplayName + ") zamiast folderu systemowego lub Pulpitu.";
                         return;
                     }
                     if (!string.IsNullOrEmpty(root) && root.Length >= 2 && char.IsLetter(root[0]))
@@ -451,14 +503,16 @@ namespace YtmInstaller
                         DriveInfo di = new DriveInfo(root);
                         if (di.IsReady && di.AvailableFreeSpace < 450L * 1024L * 1024L)
                         {
-                            statusTb.Text = "Za mało miejsca na wybranym dysku (wymagane ok. 450 MB).";
+                            statusTb.Text = isEn
+                                ? "Not enough free space on the selected drive (~450 MB required)."
+                                : "Za mało miejsca na wybranym dysku (wymagane ok. 450 MB).";
                             return;
                         }
                     }
                 }
                 catch
                 {
-                    statusTb.Text = "Wybrana ścieżka instalacji jest nieprawidłowa.";
+                    statusTb.Text = isEn ? "The selected installation path is invalid." : "Wybrana ścieżka instalacji jest nieprawidłowa.";
                     return;
                 }
 
@@ -467,6 +521,7 @@ namespace YtmInstaller
                 bool launchNow = chkLaunchAfter.IsChecked == true;
 
                 isInstalling = true;
+                langBtn.IsEnabled = false;
                 installBtn.IsEnabled = false;
                 browseBtn.IsEnabled = false;
                 pathBox.IsEnabled = false;
@@ -476,8 +531,8 @@ namespace YtmInstaller
                 chkLaunchAfter.IsEnabled = false;
                 cancelBtn.IsEnabled = false;
                 closeBtn.IsEnabled = false;
-                statusBadge.Text = "Instalacja...";
-                statusTb.Text = "Zamykanie uruchomionej aplikacji i przygotowywanie plików...";
+                statusBadge.Text = isEn ? "Installing..." : "Instalacja...";
+                statusTb.Text = isEn ? "Closing running app and preparing files..." : "Zamykanie uruchomionej aplikacji i przygotowywanie plików...";
 
                 try
                 {
@@ -491,7 +546,7 @@ namespace YtmInstaller
                                 double maxW = progressBar.ActualWidth > 0 ? progressBar.ActualWidth : 480.0;
                                 fillBar.Width = Math.Max(6, maxW * ratio);
                                 pctTb.Text = string.Format("{0}%", (int)Math.Round(ratio * 100));
-                                statusTb.Text = string.Format("Rozpakowywanie plików ({0}/{1})...", curDone, curTotal);
+                                statusTb.Text = string.Format(isEn ? "Extracting files ({0}/{1})..." : "Rozpakowywanie plików ({0}/{1})...", curDone, curTotal);
                             }));
                         });
                     });
@@ -501,12 +556,13 @@ namespace YtmInstaller
                     installedExePath = Path.Combine(targetDir, SharedTheme.ExeFileName);
                     fillBar.Width = progressBar.ActualWidth > 0 ? progressBar.ActualWidth : 480.0;
                     pctTb.Text = "100%";
-                    statusBadge.Text = "Zainstalowano";
+                    statusBadge.Text = isEn ? "Installed" : "Zainstalowano";
                     closeBtn.IsEnabled = true;
+                    langBtn.IsEnabled = true;
 
                     if (launchNow && File.Exists(installedExePath))
                     {
-                        statusTb.Text = "Instalacja zakończona! Uruchamianie " + SharedTheme.AppDisplayName + "...";
+                        statusTb.Text = (isEn ? "Installation complete! Launching " : "Instalacja zakończona! Uruchamianie ") + SharedTheme.AppDisplayName + "...";
                         await Task.Delay(550);
                         try
                         {
@@ -517,17 +573,20 @@ namespace YtmInstaller
                         return;
                     }
 
-                    statusTb.Text = "Instalacja zakończona! Deinstalator jest dostępny w Aplikacje Windows oraz Menu Start.";
-                    cancelBtn.Content = "Zamknij";
+                    statusTb.Text = isEn
+                        ? "Installation complete! Uninstaller is available in Windows Apps & Start Menu."
+                        : "Instalacja zakończona! Deinstalator jest dostępny w Aplikacje Windows oraz Menu Start.";
+                    cancelBtn.Content = isEn ? "Close" : "Zamknij";
                     cancelBtn.IsEnabled = true;
-                    installBtn.Content = "Uruchom " + SharedTheme.AppDisplayName;
+                    installBtn.Content = (isEn ? "Launch " : "Uruchom ") + SharedTheme.AppDisplayName;
                     installBtn.IsEnabled = true;
                 }
                 catch (Exception ex)
                 {
                     isInstalling = false;
-                    statusBadge.Text = "Błąd";
-                    statusTb.Text = "Błąd instalacji: " + ex.Message;
+                    statusBadge.Text = isEn ? "Error" : "Błąd";
+                    statusTb.Text = (isEn ? "Installation error: " : "Błąd instalacji: ") + ex.Message;
+                    langBtn.IsEnabled = true;
                     cancelBtn.IsEnabled = true;
                     closeBtn.IsEnabled = true;
                     installBtn.IsEnabled = true;

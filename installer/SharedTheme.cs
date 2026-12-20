@@ -47,7 +47,10 @@ namespace YtmInstaller
             double height,
             out Grid contentHost,
             out TextBlock statusBadge,
-            out Button closeBtn)
+            out Button closeBtn,
+            out TextBlock titleTbOut,
+            out TextBlock subTbOut,
+            out Button langBtnOut)
         {
             Window win = new Window();
             win.Title = title;
@@ -204,9 +207,25 @@ namespace YtmInstaller
             titleStack.Children.Add(titleRow);
             titleStack.Children.Add(subTb);
 
+            titleTbOut = titleTb;
+            subTbOut = subTb;
+
+            langBtnOut = CreateMiniIconButton("PL");
+            langBtnOut.Width = 42;
+            langBtnOut.FontSize = 11.5;
+            langBtnOut.FontWeight = FontWeights.SemiBold;
+            langBtnOut.Margin = new Thickness(0, 0, 8, 0);
+            langBtnOut.ToolTip = "Zmień język / Switch language (PL / EN)";
+
             closeBtn = CreateMiniIconButton("✕");
-            closeBtn.ToolTip = "Zamknij (Esc)";
+            closeBtn.ToolTip = "Zamknij / Close (Esc)";
             closeBtn.Click += delegate { win.Close(); };
+
+            StackPanel rightControls = new StackPanel();
+            rightControls.Orientation = Orientation.Horizontal;
+            rightControls.VerticalAlignment = VerticalAlignment.Center;
+            rightControls.Children.Add(langBtnOut);
+            rightControls.Children.Add(closeBtn);
 
             Button headerCloseRef = closeBtn;
             win.PreviewKeyDown += delegate(object sender, KeyEventArgs e)
@@ -220,10 +239,10 @@ namespace YtmInstaller
 
             Grid.SetColumn(iconFrame, 0);
             Grid.SetColumn(titleStack, 1);
-            Grid.SetColumn(closeBtn, 2);
+            Grid.SetColumn(rightControls, 2);
             headerGrid.Children.Add(iconFrame);
             headerGrid.Children.Add(titleStack);
-            headerGrid.Children.Add(closeBtn);
+            headerGrid.Children.Add(rightControls);
 
             contentHost = new Grid();
             Grid.SetRow(headerGrid, 0);
